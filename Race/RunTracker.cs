@@ -193,9 +193,12 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             }
 
             ModOverlayRuntime.SetTimer(FormatTimer(_elapsedSeconds), ShouldShowTimerUi());
-            ModOverlayRuntime.SetCategoryLabel(RunTimingEligibility.CategoryLabel(_activeRunMode,
+            string category = RunTimingEligibility.CategoryLabel(_activeRunMode,
                 ModClientSessionMode.IsBetterRngSingleplayerSelected,
-                ModClientSessionMode.IsRankedSingleplayerPracticeSelected));
+                ModClientSessionMode.IsRankedSingleplayerPracticeSelected);
+            bool finishedSingleplayerRace = rankedPracticeActive && _timerCompleted && HasLaunchedRocket;
+            if (finishedSingleplayerRace) category += ", Seed = " + SeedRuntime.SeedText;
+            ModOverlayRuntime.SetCategoryLabel(category, finishedSingleplayerRace ? RunVerification.ValidColor : Color.white);
             ModOverlayRuntime.SetRunStatus(GetRunStatusTitle(), GetRunStatusSubtitle(), GetRunStatusComparison(), SingleplayerRunTitleColor, GetRunStatusComparisonColor(), ShouldShowRunStatus());
             ModOverlayRuntime.SetVerification(
                 _verificationTitle,
@@ -464,14 +467,24 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             ReadClock();
             Plugin.Logger.Info("Speedrun timer completed on rocket launch at " + FormatTimer(_elapsedSeconds) + ".");
             if (IsBetterRngTimedRunActive()) ShowBetterRngVerification();
+            else if (ModSeedRuntimeHost.IsRankedSingleplayerSeedActive()) ShowCompletionVerification(true);
         }
 
         private static void ShowBetterRngVerification()
         {
-            _verificationTitle = "BetterRNG Run Complete";
-            _verificationDetail = "IGT: " + FormatTimer(_elapsedSeconds) + " | RTA: " + FormatTimer(_realTimeElapsedSeconds);
+            ShowCompletionVerification(false);
+        }
+
+        private static void ShowCompletionVerification(bool singleplayerRace)
+        {
+            string issue = RunVerification.FindIssue();
+            bool valid = string.IsNullOrEmpty(issue);
+            string kind = singleplayerRace ? "Singleplayer Race" : "BetterRNG Run";
+            _verificationTitle = (valid ? "\u2713 Verified " : "\u2717 Invalid ") + kind;
+            _verificationDetail = (valid ? "" : issue + " | ") + "IGT: " + FormatTimer(_elapsedSeconds) + " | RTA: " + FormatTimer(_realTimeElapsedSeconds);
+            _verificationTitleColor = _verificationDetailColor = valid ? RunVerification.ValidColor : RunVerification.InvalidColor;
             _verificationVisible = true;
-            Plugin.Logger.Info(_verificationDetail);
+            Plugin.Logger.Info(_verificationTitle + ": " + _verificationDetail);
         }
 
         private static bool ShouldArmCreativeNewGameTimer()

@@ -10,6 +10,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
         private static string _timerText = "0.000";
         private static bool _timerVisible;
         private static string _categoryText = string.Empty;
+        private static Color _categoryColor = Color.white;
         private static GUIStyle _categoryStyle;
         private static string _runTitleText = string.Empty;
         private static string _runSubtitleText = string.Empty;
@@ -76,9 +77,10 @@ namespace ItsFrosti.SpeedrunningMod.Ui
             _timerVisible = visible;
         }
 
-        public static void SetCategoryLabel(string text)
+        public static void SetCategoryLabel(string text, Color color)
         {
             _categoryText = text ?? string.Empty;
+            _categoryColor = color;
         }
 
         public static void SetRunStatus(string title, string subtitle, string comparison, Color titleColor, Color comparisonColor, bool visible)
@@ -162,7 +164,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
             if (ModRankedMatchmakingRuntimeHost.IsBusy) DrawQueueStatus();
 
             if (_timerVisible && !string.IsNullOrEmpty(_categoryText))
-                DrawTopRightLabel(_categoryText, 18, 12f, _textColor);
+                DrawTopRightLabel(_categoryText, 18, 12f, _categoryColor);
 
             if (_timerVisible && !string.IsNullOrEmpty(_timerText))
             {
