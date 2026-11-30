@@ -7,9 +7,10 @@ namespace ItsFrosti.SpeedrunningMod
     {
         private static void Postfix(uGUI_OptionsPanel __instance)
         {
-            int tab = __instance.AddTab("Race");
+            int tab = __instance.AddTab("Practice & Race");
             RaceAccount.AddOptions(__instance, tab);
-            Plugin.Logger.Info("Race options initialized with Google account controls.");
+            Practice.PracticeSettings.AddOptions(__instance, tab);
+            Plugin.Logger.Info("Practice & Race options initialized.");
         }
     }
 }

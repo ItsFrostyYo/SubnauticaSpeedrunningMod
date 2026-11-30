@@ -61,7 +61,7 @@ namespace ItsFrosti.SpeedrunningMod
         public static void StartQueue(string category)
         {
             if (!installed || IsBusy) return;
-            if (string.IsNullOrEmpty(RaceAccount.PlayerId)) { ErrorMessage.AddMessage("Sign in with Google in Options > Race first."); return; }
+            if (string.IsNullOrEmpty(RaceAccount.PlayerId)) { ErrorMessage.AddMessage("Sign in with Google in Options > Practice & Race first."); return; }
             if (ModPrivateRaceRoomRuntimeHost.IsRoomActive || !string.IsNullOrEmpty(ModClientSessionMode.RankedMultiplayerMatchId)) return;
             mode = category; phase = Phase.Waiting; Timing.Start(Now);
             ticketId = message = ""; ticket = null; assignment = null;

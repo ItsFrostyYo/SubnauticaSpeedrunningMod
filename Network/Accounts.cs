@@ -92,7 +92,7 @@ namespace ItsFrosti.SpeedrunningMod
                 string currentRefresh; int version;
                 lock (Sync)
                 {
-                    if (string.IsNullOrEmpty(refresh)) throw new InvalidOperationException("Sign in with Google in Options > Race first.");
+                    if (string.IsNullOrEmpty(refresh)) throw new InvalidOperationException("Sign in with Google in Options > Practice & Race first.");
                     if (expires > (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds + 120) return access;
                     currentRefresh = refresh; version = epoch;
                 }

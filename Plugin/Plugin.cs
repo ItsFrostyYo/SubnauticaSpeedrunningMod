@@ -29,8 +29,8 @@ namespace ItsFrosti.SpeedrunningMod
     public sealed class Plugin : SNSRModLoader.Plugin
     {
         public const string PluginId = "ItsFrosti.SpeedrunningMod";
-        public const string PluginName = "Race & BetterRNG";
-        public const string PluginVersion = "1.2.0";
+        public const string PluginName = "BetterRNG, Practice & Race";
+        public const string PluginVersion = "1.3.0";
         public const bool AutomaticUpdateEnabled = true;
         public const string UpdateRepository = "ItsFrostyYo/SubnauticaSpeedrunningMod";
         public const string UpdateManifestUrl = "https://raw.githubusercontent.com/" + UpdateRepository + "/main/dist/mod-update.xml";
@@ -50,6 +50,7 @@ namespace ItsFrosti.SpeedrunningMod
             NativeHttp.Initialize();
             Harmony = context.Harmony;
             RaceService.Initialize(context);
+            Practice.PracticeSettings.Initialize(context);
             RaceAccount.Initialize(context);
             Server = new ModServerApiClient(RaceService.ApiUrl);
             host = new GameObject(PluginId);
@@ -64,6 +65,8 @@ namespace ItsFrosti.SpeedrunningMod
             ModPrivateRaceRoomRuntimeHost.Install(context);
             SingleplayerRunRuntimeHost.Install(context);
             Harmony.PatchAll(typeof(Plugin).Assembly);
+            Practice.PracticeRuntime.Install();
+            Practice.CustomCommands.Attach(Player.main);
             context.Logger.Info("Subnautica Speedrunning Mod Loaded");
         }
 
@@ -75,6 +78,8 @@ namespace ItsFrosti.SpeedrunningMod
             // quitting never waits for HTTP responses or attempts another request.
             Cleanup(NativeHttp.Shutdown);
             Cleanup(FreecamSession.RestoreNormalTime);
+            Cleanup(Practice.PracticeRuntime.Unload);
+            Cleanup(Practice.CustomCommands.Unload);
             Cleanup(RaceAccount.Shutdown);
             Cleanup(ModRankedMatchmakingRuntimeHost.Shutdown);
             Cleanup(ModPrivateRaceRoomRuntimeHost.Shutdown);
@@ -129,6 +134,7 @@ namespace ItsFrosti.SpeedrunningMod
             RaceAccount.Update();
             ModRankedMatchmakingRuntimeHost.Update();
             ModPrivateRaceRoomRuntimeHost.Update();
+            Practice.PracticeRuntime.Update();
             SingleplayerRunRuntimeHost.Update();
             MainMenuUI.Update();
         }

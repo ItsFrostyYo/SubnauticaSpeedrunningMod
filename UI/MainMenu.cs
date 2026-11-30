@@ -59,6 +59,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
             EnsureRankedQueueGroup(right);
             EnsureRankedMatchmakingGroup(right);
             EnsureRankedPracticeNewGameGroup(right);
+            EnsurePracticeTemplateGroup(right);
             EnsurePrivateRaceRoomGroup(right);
             EnsureLeaderboardHomeGroup(right);
             RestoreVanillaSingleplayerPanelPresentation(right);
@@ -66,6 +67,8 @@ namespace ItsFrosti.SpeedrunningMod.Ui
             foreach (var group in right.groups) if (!existing.Contains(group)) ownedGroups.Add(group);
             var race = FindPrimaryButton("ButtonRanked");
             if (race != null) ownedGroups.Add(race.gameObject);
+            var practice = FindPrimaryButton("ButtonPractice");
+            if (practice != null) ownedGroups.Add(practice.gameObject);
             var saved = FindGroup(right, "SavedGames");
             var content = saved.transform.Find("Scroll View/Viewport/SavedGameAreaContent");
             var better = FindBetterRngSavedGamesRow(content);
@@ -113,7 +116,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
         {
             if (string.IsNullOrEmpty(RaceAccount.PlayerId))
             {
-                ErrorMessage.AddMessage("Sign in with Google in Options > Race first.");
+                ErrorMessage.AddMessage("Sign in with Google in Options > Practice & Race first.");
                 return false;
             }
             if (ModPrivateRaceRoomRuntimeHost.IsRoomActive || ModRankedMatchmakingRuntimeHost.IsBusy) return false;
@@ -237,6 +240,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
             {
                 SetButtonLabel(modTransform.gameObject, RaceButtonLabel);
             }
+            AddPracticeButton(menu, rightSide, playButton);
         }
 
         private static void EnsureRankedModeSelectGroup(MainMenuRightSide rightSide)

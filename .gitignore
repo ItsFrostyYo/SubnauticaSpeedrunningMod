@@ -9,8 +9,14 @@ bin/
 Other/
 Race/Timing/README.md
 
+tests/
+Practice/Tools/
+
 # Server is an independent Git repository.
 /Server/
 
 # Isolated rebuild outputs
 /artifacts/
+
+# Python tooling caches
+__pycache__/

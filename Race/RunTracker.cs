@@ -28,7 +28,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
         private static ModGameStateKind _state = ModGameStateKind.Booting;
         private static readonly RunClock Clock = new RunClock();
         internal static bool IsTimerRunning { get { return _timerRunning && !_timerCompleted; } }
-        internal static void SetPortalLoadRemoval(bool removing) { Clock.SetRemoving(removing && IsTimerRunning); }
+        internal static void SetPortalLoadRemoval(bool removing) { Clock.SetRemoving(removing && IsTimerRunning && RunTimingEligibility.UsesLoadRemoval(_activeRunMode)); }
         private static void ReadClock() { Clock.Read(out _elapsedSeconds, out _realTimeElapsedSeconds); }
         private static void StartTimer() { StartTimer(Clock.CaptureTimestamp()); }
         private static void StartTimer(long timestamp) { Clock.StartAt(timestamp); _timerRunning = true; ReadClock(); }
@@ -171,7 +171,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
                 return;
             }
 
-            if (!rankedPracticeActive && !rankedMultiplayerActive && !betterRngTimedActive)
+            if (!rankedPracticeActive && !rankedMultiplayerActive && !betterRngTimedActive && !Practice.PracticeRuntime.IsEndSegmentActive)
             {
                 ResetMenuOnlyPollingState();
                 ModOverlayRuntime.SetTimer(FormatTimer(0d), false);
@@ -378,6 +378,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             switch (_activeRunMode)
             {
                 case ModSingleplayerRunMode.Creative:
+                case ModSingleplayerRunMode.EndSegmentSave:
                     UpdateCreativeTimerLifecycle();
                     break;
                 case ModSingleplayerRunMode.Survival:
@@ -407,7 +408,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
                 if (!_timerArmed)
                 {
                     _timerArmed = true;
-                    Plugin.Logger.Info("Speedrun timer armed for fresh Creative singleplayer start.");
+                    Plugin.Logger.Info("Speedrun timer armed for " + (_activeRunMode == ModSingleplayerRunMode.EndSegmentSave ? "End Segment Save" : "fresh Creative singleplayer start") + ".");
                 }
             }
             else if (!_timerRunning)
@@ -479,6 +480,10 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             {
                 return false;
             }
+
+            if (Practice.PracticeRuntime.IsEndSegmentActive)
+                return Practice.PracticeRuntime.IsReadyForTimer && _state == ModGameStateKind.InGame &&
+                    !IntroVignette.isIntroActive && !Player.main.cinematicModeActive;
 
             if (Utils.GetContinueMode())
             {
@@ -886,6 +891,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
         {
             if (_state == ModGameStateKind.MainMenu || _state == ModGameStateKind.Booting)
                 return ModSingleplayerRunMode.None;
+            if (Practice.PracticeRuntime.IsEndSegmentActive) return ModSingleplayerRunMode.EndSegmentSave;
             return RunTimingEligibility.Resolve(
                 Utils.GetLegacyGameMode(),
                 ModSeedRuntimeHost.IsRankedSingleplayerSeedActive() || ModSeedRuntimeHost.IsRankedMultiplayerSeedActive(),

@@ -1,0 +1,37 @@
+{
+  "template": "End Segment",
+  "source": "ASGEndSection",
+  "hotbar": 1,
+  "format": 1,
+  "objects": 79,
+  "extractedWorldObjects": [
+    {
+      "id": "2d234cd5-7e5d-4657-af72-a1928909c7c3",
+      "position": {
+        "1": -138.7530059814453,
+        "2": -13.020132064819336,
+        "3": 83.30648803710938
+      },
+      "source": "baked-batch-cells-11-18-13.bin",
+      "hasBeenThrown": true
+    }
+  ],
+  "excluded": [
+    "batch-objects-*",
+    "CellsCache",
+    "Hotbar 2",
+    "Hotbar 3",
+    "screenshots"
+  ],
+  "entries": {
+    "global-objects.bin": {
+      "bytes": 22897,
+      "sha256": "ad8b941a1661ad656fb389714a0ad83fb9755b6e48072fec54841b852a424c03"
+    },
+    "scene-objects.bin": {
+      "bytes": 28824,
+      "sha256": "370c02f168d60e3b10a69c3ee6eb8a142507ca1ec7084defea1f25e978ade740"
+    }
+  },
+  "compressedBytes": 12632
+}

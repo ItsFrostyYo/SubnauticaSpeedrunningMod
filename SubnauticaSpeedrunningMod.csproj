@@ -23,12 +23,14 @@
   </Target>
   <ItemGroup>
     <Compile Include="Plugin/**/*.cs" />
+    <Compile Include="Practice/**/*.cs" />
     <Compile Include="BetterRNG/**/*.cs" />
     <Compile Include="Network/**/*.cs" />
     <Compile Include="Race/**/*.cs" />
     <Compile Include="Set Seed/**/*.cs" />
     <Compile Include="UI/**/*.cs" />
     <EmbeddedResource Include="Set Seed/Seeds/Survival.csv" LogicalName="RaceSeeds.csv" />
+    <EmbeddedResource Include="Practice/Templates/EndSegment.practice" LogicalName="Practice.EndSegment" />
     <EmbeddedResource Include="Set Seed/Seeds/Creative.csv" LogicalName="CreativeRaceSeeds.csv" />
     <EmbeddedResource Include="Set Seed/Seeds/Hardcore.csv" LogicalName="HardcoreRaceSeeds.csv" />
     <Reference Include="SNSRModLoader"><HintPath>$(LoaderDirectory)/SNSRModLoader.dll</HintPath><Private>false</Private></Reference>
