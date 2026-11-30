@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using UnityEngine.Networking;
+using LitJson;
 
 namespace ItsFrosti.SpeedrunningMod
 {
@@ -11,7 +12,9 @@ namespace ItsFrosti.SpeedrunningMod
     internal sealed class NativeHttpFailure : InvalidOperationException
     {
         internal readonly long StatusCode;
-        internal NativeHttpFailure(long code, string message) : base(message) { StatusCode = code; }
+        internal readonly bool IsServiceStarting;
+        internal NativeHttpFailure(long code, string message, bool serviceStarting = false) : base(message)
+        { StatusCode = code; IsServiceStarting = serviceStarting; }
     }
 
     internal static class NativeHttp
@@ -83,11 +86,27 @@ namespace ItsFrosti.SpeedrunningMod
                     if (!pending.Request.isDone) continue;
                     pending.Response = pending.Request.downloadHandler.text;
                     var error = pending.Request.isError || pending.Request.responseCode >= 400
-                        ? new NativeHttpFailure(pending.Request.responseCode, "Server request failed (" + pending.Request.responseCode + ").") : null;
+                        ? Failure(pending.Request.responseCode, pending.Response) : null;
                     Active.RemoveAt(i);
                     Complete(pending, error);
                 }
             }
+        }
+
+        private static NativeHttpFailure Failure(long status, string body)
+        {
+            bool starting = false;
+            if (status == 503 && !string.IsNullOrEmpty(body))
+            {
+                try
+                {
+                    var data = JsonMapper.ToObject(body);
+                    starting = data != null && data.IsObject && data.Keys.Contains("code") && data["code"] != null &&
+                        data["code"].ToString() == "RACE_SERVICE_STARTING";
+                }
+                catch { }
+            }
+            return new NativeHttpFailure(status, starting ? "Race server is still starting. Please wait." : "Server request failed (" + status + ").", starting);
         }
 
         private static void Complete(Pending pending, Exception error)

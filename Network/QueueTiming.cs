@@ -24,7 +24,7 @@ namespace ItsFrosti.SpeedrunningMod
             readyAt = now;
             skipCountdown = now - foundAt > 5;
         }
-        internal bool ConnectionTimedOut(double now) { return HasOpponent && !ServerReady && now - foundAt >= 120; }
+        internal bool ConnectionTimedOut(double now) { return HasOpponent && !ServerReady && now - foundAt >= 240; }
         internal int Countdown(double now) { return ServerReady && !skipCountdown ? Math.Max(0, (int)Math.Ceiling(5 - (now - readyAt))) : 0; }
         internal string Elapsed(double now)
         {

@@ -686,6 +686,8 @@ namespace ItsFrosti.SpeedrunningMod
 
                 try
                 {
+                    state = RaceServiceWarmupRetry.Run(delegate
+                    {
                     switch (operation)
                     {
                         case PendingServerOperation.HostRoom:
@@ -707,6 +709,8 @@ namespace ItsFrosti.SpeedrunningMod
                             state = Plugin.Server.StartPrivateRace(roomCode, startRequest);
                             break;
                     }
+                    return state;
+                    }, delegate { return Plugin.IsShuttingDown || version != requestVersion; });
                 }
                 catch (Exception ex)
                 {
