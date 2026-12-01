@@ -116,7 +116,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
         {
             if (string.IsNullOrEmpty(RaceAccount.PlayerId))
             {
-                ErrorMessage.AddMessage("Sign in with Google in Options > Practice & Race first.");
+                ErrorMessage.AddMessage("Sign in with Steam in Options > Practice & Race first.");
                 return false;
             }
             if (ModPrivateRaceRoomRuntimeHost.IsRoomActive || ModRankedMatchmakingRuntimeHost.IsBusy) return false;
