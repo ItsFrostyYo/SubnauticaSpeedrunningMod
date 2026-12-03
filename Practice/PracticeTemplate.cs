@@ -10,7 +10,7 @@ namespace ItsFrosti.SpeedrunningMod.Practice
     {
         internal static Dictionary<string, byte[]> Read(Stream resource)
         {
-            if (resource == null) throw new IOException("Embedded End Segment template is missing.");
+            if (resource == null) throw new IOException("Embedded practice template is missing.");
             using (resource)
             using (var gzip = new GZipStream(resource, CompressionMode.Decompress))
             using (var reader = new BinaryReader(gzip, Encoding.UTF8))

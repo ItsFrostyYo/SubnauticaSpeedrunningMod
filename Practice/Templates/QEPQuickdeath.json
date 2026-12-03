@@ -1,0 +1,39 @@
+{
+  "template": "QEP Quickdeath",
+  "source": "QEPQuickdeath",
+  "hotbar": 1,
+  "format": 1,
+  "objects": 82,
+  "preserveSavedPlayerState": true,
+  "extractedWorldObjects": [
+    {
+      "id": "2d234cd5-7e5d-4657-af72-a1928909c7c3",
+      "position": {
+        "1": -138.7530059814453,
+        "2": -13.020132064819336,
+        "3": 83.30648803710938
+      },
+      "source": "baked-batch-cells-11-18-13.bin",
+      "hasBeenThrown": true,
+      "copiedFrom": "EndSegment.practice"
+    }
+  ],
+  "excluded": [
+    "batch-objects-*",
+    "CellsCache",
+    "Hotbar 2",
+    "Hotbar 3",
+    "screenshots"
+  ],
+  "entries": {
+    "global-objects.bin": {
+      "bytes": 23532,
+      "sha256": "09f21209aa79882d2f8c41ba0f9f743c71cf620fe8fd691081586352cd42dffb"
+    },
+    "scene-objects.bin": {
+      "bytes": 25739,
+      "sha256": "811bfd60f7c06f53acf6eab8b5008f701a09cea28b12ee5f2dc123cf1032b2f5"
+    }
+  },
+  "compressedBytes": 11370
+}

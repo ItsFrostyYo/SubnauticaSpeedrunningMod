@@ -11,7 +11,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
     {
         private const string LeaderboardHomeGroupName = "ModLeaderboardHome";
         private const string UpdatePanelBodyObjectName = "ModUpdatePanelBody";
-        private const string UpdatePanelBodyText = "Added Back Custom Commands 'ssg' for Super Seaglide, and 'ssgp' for toggling Super Seaglide Permanently, and End Segment Save File for Practice with the Ability to Customize Hotbar Layout.";
+        private const string UpdatePanelBodyText = "End Segment and QEP Quickdeath Practice Save Files with Customizable Hotbar \n\nCustom Super Seaglide Commands'ssg' and 'ssgp' (working outside of Races)";
         private const int UpdatePanelBodyFontSize = 14;
 
         private static void EnsureLeaderboardHomeGroup(MainMenuRightSide rightSide)

@@ -15,9 +15,10 @@ namespace ItsFrosti.SpeedrunningMod.Practice
     {
         private static Dictionary<string, byte[]> template;
         private static string slot = "";
+        private static string templateName = "";
         private static bool launching;
         private static bool startingStatePending, inventoryRestored, sceneRestored, globalsRestored;
-        internal static bool IsEndSegmentActive { get { return template != null && slot.Length != 0 && Utils.GetSavegameDir() == slot; } }
+        internal static bool IsEndSegmentActive { get { return templateName == "End Segment" && template != null && slot.Length != 0 && Utils.GetSavegameDir() == slot; } }
         internal static bool IsReadyForTimer
         {
             get { return IsEndSegmentActive && !launching && !startingStatePending && inventoryRestored && sceneRestored && globalsRestored &&
@@ -31,7 +32,7 @@ namespace ItsFrosti.SpeedrunningMod.Practice
         }
         private static void Clear()
         {
-            template = null; slot = ""; launching = false;
+            template = null; slot = ""; templateName = ""; launching = false;
             startingStatePending = inventoryRestored = sceneRestored = globalsRestored = false;
         }
 
@@ -45,6 +46,14 @@ namespace ItsFrosti.SpeedrunningMod.Practice
             if (!startingStatePending || !inventoryRestored || !sceneRestored || !globalsRestored ||
                 Utils.GetSavegameDir() != slot || Player.main == null || Inventory.main == null ||
                 LargeWorldStreamer.main == null || !LargeWorldStreamer.main.IsReady()) return;
+            // QEP Quickdeath resumes the native saved state exactly, including
+            // zero oxygen and its saved hotbar. Only End Segment uses resets.
+            if (!IsEndSegmentActive)
+            {
+                startingStatePending = false;
+                Plugin.Logger.Info("Restored " + templateName + " with unchanged saved player stats and hotbar.");
+                return;
+            }
             var player = Player.main;
             var survival = player.GetComponent<Survival>();
             var health = player.GetComponent<LiveMixin>();
@@ -71,6 +80,16 @@ namespace ItsFrosti.SpeedrunningMod.Practice
 
         internal static void StartEndSegment()
         {
+            Start("EndSegment", "End Segment");
+        }
+
+        internal static void StartQEPQuickdeath()
+        {
+            Start("QEPQuickdeath", "QEP Quickdeath");
+        }
+
+        private static void Start(string resourceName, string displayName)
+        {
             var menu = uGUI_MainMenu.main;
             if (launching || menu == null || Ruleset8RaceSession.IsStartingNewGame(menu)) return;
             if (ModPrivateRaceRoomRuntimeHost.IsRoomActive)
@@ -81,7 +100,9 @@ namespace ItsFrosti.SpeedrunningMod.Practice
             try
             {
                 // Fully validate before allocating a slot or changing menu state.
-                template = PracticeTemplate.Read(typeof(Plugin).Assembly.GetManifestResourceStream("Practice.EndSegment"));
+                var loaded = PracticeTemplate.Read(typeof(Plugin).Assembly.GetManifestResourceStream("Practice." + resourceName));
+                template = loaded;
+                templateName = displayName;
                 startingStatePending = true;
                 inventoryRestored = sceneRestored = globalsRestored = false;
                 MainMenuUI.SelectVanilla();
@@ -128,16 +149,17 @@ namespace ItsFrosti.SpeedrunningMod.Practice
             // Resume the embedded player instead of running the new-game intro.
             Utils.SetContinueMode(true);
             VRLoadingOverlay.Show();
-            Plugin.Logger.Info("Starting End Segment (Hotbar 1) in fresh slot " + slot + "; embedded player/base/flare, no saved batches or cells.");
+            Plugin.Logger.Info("Starting " + templateName + " (Hotbar 1) in fresh slot " + slot + "; embedded native objects, no saved batches or cells.");
             uGUI.main.loading.BeginAsyncSceneLoad("Main");
             launching = false;
         }
 
         private static void Failed(Exception error)
         {
+            string name = templateName.Length == 0 ? "selected" : templateName;
             Clear();
             FreecamSession.RestoreNormalTime();
-            Plugin.Logger.Error("Could not start End Segment practice: " + error);
+            Plugin.Logger.Error("Could not start " + name + " practice: " + error);
             if (uGUI.main != null) uGUI.main.loading.End(false);
             var menu = uGUI_MainMenu.main;
             if (menu != null)
@@ -146,7 +168,7 @@ namespace ItsFrosti.SpeedrunningMod.Practice
                 menu.ShowPrimaryOptions(true);
                 menu.Select();
             }
-            ErrorMessage.AddMessage("Could not start End Segment practice: " + error.Message);
+            ErrorMessage.AddMessage("Could not start " + name + " practice: " + error.Message);
         }
 
         [HarmonyPatch(typeof(SaveLoadManager), "GetFileFromCache")]

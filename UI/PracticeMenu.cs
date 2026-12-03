@@ -49,6 +49,13 @@ namespace ItsFrosti.SpeedrunningMod.Ui
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(PracticeRuntime.StartEndSegment);
             ResetMainMenuButtonVisualState(row.gameObject);
+            var quickdeath = Object.Instantiate(row.gameObject, content, false);
+            quickdeath.name = "QEPQuickdeath";
+            var quickdeathButton = quickdeath.GetComponentInChildren<Button>(true);
+            SetButtonLabel(quickdeathButton.gameObject, "QEP Quickdeath");
+            quickdeathButton.onClick = new Button.ButtonClickedEvent();
+            quickdeathButton.onClick.AddListener(PracticeRuntime.StartQEPQuickdeath);
+            ResetMainMenuButtonVisualState(quickdeath);
             SetPanelTitle(group, "Practice");
         }
     }
