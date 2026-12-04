@@ -30,7 +30,7 @@ namespace ItsFrosti.SpeedrunningMod
     {
         public const string PluginId = "ItsFrosti.SpeedrunningMod";
         public const string PluginName = "BetterRNG, Practice & Race";
-        public const string PluginVersion = "1.4.0";
+        public const string PluginVersion = "1.4.1";
         public const bool AutomaticUpdateEnabled = true;
         public const string UpdateRepository = "ItsFrostyYo/SubnauticaSpeedrunningMod";
         public const string UpdateManifestUrl = "https://raw.githubusercontent.com/" + UpdateRepository + "/main/dist/mod-update.xml";
@@ -51,6 +51,7 @@ namespace ItsFrosti.SpeedrunningMod
             Harmony = context.Harmony;
             RaceService.Initialize(context);
             Practice.PracticeSettings.Initialize(context);
+            KeyboardMenuBindings.Initialize(context);
             RaceAccount.Initialize(context);
             Server = new ModServerApiClient(RaceService.ApiUrl);
             host = new GameObject(PluginId);
@@ -80,6 +81,8 @@ namespace ItsFrosti.SpeedrunningMod
             Cleanup(FreecamSession.RestoreNormalTime);
             Cleanup(Practice.PracticeRuntime.Unload);
             Cleanup(Practice.CustomCommands.Unload);
+            Cleanup(KeyboardMenuNavigation.Reset);
+            Cleanup(KeyboardMenuBindings.Unload);
             Cleanup(RaceAccount.Shutdown);
             Cleanup(ModRankedMatchmakingRuntimeHost.Shutdown);
             Cleanup(ModPrivateRaceRoomRuntimeHost.Shutdown);
