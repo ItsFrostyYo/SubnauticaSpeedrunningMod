@@ -30,7 +30,7 @@ namespace ItsFrosti.SpeedrunningMod
     {
         public const string PluginId = "ItsFrosti.SpeedrunningMod";
         public const string PluginName = "BetterRNG, Practice & Race";
-        public const string PluginVersion = "1.4.1";
+        public const string PluginVersion = "1.5.0";
         public const bool AutomaticUpdateEnabled = true;
         public const string UpdateRepository = "ItsFrostyYo/SubnauticaSpeedrunningMod";
         public const string UpdateManifestUrl = "https://raw.githubusercontent.com/" + UpdateRepository + "/main/dist/mod-update.xml";

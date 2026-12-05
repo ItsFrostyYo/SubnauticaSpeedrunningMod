@@ -14,6 +14,18 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
 
         public static Vector3 GetRandomStartPoint(RandomStart instance)
         {
+            if (Utils.GetLegacyGameMode() != GameMode.Creative)
+            {
+                var mask = instance.validStartPointTexture;
+                if (mask == null) throw new InvalidOperationException("Lifepod validity mask is missing.");
+                ulong spawnState = SeedRuntime.Derive(SubnauticaSpeedrunSeeding.FilteredSpawnRules.Domain);
+                float x, z;
+                SubnauticaSpeedrunSeeding.FilteredSpawnRules.Select(ref spawnState, DeterministicHash.NextUnitFloat,
+                    mask.width, mask.height, delegate(int px, int pz) { return mask.GetPixel(px, pz).g > 0.5f; }, out x, out z);
+                var point = new Vector3(x, 0f, z);
+                SeedRuntime.LogLifepodPosition(point);
+                return point;
+            }
 
             ulong state = SeedRuntime.Derive("lifepod-start");
             Texture2D texture = instance.validStartPointTexture;
@@ -53,6 +65,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
             float total = 0f;
             float skippedFragmentWeight = 0f, retainedFragmentWeight = 0f;
             List<bool> fragments = new List<bool>();
+            string biomeName = slot.GetBiomeType().ToString();
             for (int i = 0; i < biomeData.prefabs.Count; i++)
             {
                 LootDistributionData.PrefabData candidate = biomeData.prefabs[i];
@@ -66,7 +79,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
                     continue;
                 }
                 float probability = GenerationRules.SpawnWeight(candidate.classId, candidate.probability,
-                    SeedRuntime.RulesetVersion) / slot.GetDensity();
+                    SeedRuntime.RulesetVersion, biomeName) / slot.GetDensity();
                 if (probability <= 0f)
                 {
                     continue;

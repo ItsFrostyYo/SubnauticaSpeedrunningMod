@@ -7,7 +7,8 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
 {
     internal static class SeedRuntime
     {
-        internal const int RulesetVersion = GenerationRules.CurrentVersion;
+        private static int rulesetVersion = 8;
+        internal static int RulesetVersion { get { return rulesetVersion; } }
 
         private static readonly Dictionary<string, int> EventCounters = new Dictionary<string, int>(StringComparer.Ordinal);
         private static readonly Dictionary<int, CreatureOriginRecord> CreatureOrigins = new Dictionary<int, CreatureOriginRecord>();
@@ -27,18 +28,20 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
         internal static bool HasLifepodPosition { get { return hasLifepodPosition; } }
         internal static Vector3 LifepodPosition { get { return lifepodPosition; } }
 
-        internal static void SetPendingSeed(string value)
+        internal static void SetPendingSeed(string value, GameMode mode)
         {
+            rulesetVersion = Ruleset8SeedPool.RulesetFor(mode);
             string normalized = string.IsNullOrEmpty(value) ? "0" : value.Trim();
             pendingSeedText = normalized;
             seedText = normalized;
             seedValue = DeterministicHash.SeedFromText(normalized);
-            Plugin.Logger.Info("Ruleset 8 pending seed set to '" + seedText + "'.");
+            Plugin.Logger.Info("Ruleset " + RulesetVersion + " pending seed set to '" + seedText + "'.");
         }
 
         internal static void Deactivate()
         {
             active = false;
+            rulesetVersion = 8;
             currentSlot = string.Empty;
             EventCounters.Clear();
             CreatureOrigins.Clear();
@@ -83,7 +86,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
             hasLifepodPosition = false;
             lifepodPosition = Vector3.zero;
             ActivateGlobalStream();
-            Plugin.Logger.Info("Ruleset 8 seed '" + seedText + "' bound to save slot '" + currentSlot + "'.");
+            Plugin.Logger.Info("Ruleset " + RulesetVersion + " seed '" + seedText + "' bound to save slot '" + currentSlot + "'.");
         }
 
         internal static ulong Derive(string domain)
@@ -303,7 +306,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
             hasLifepodPosition = true;
             lifepodPosition = position;
             Plugin.Logger.Info(string.Format(CultureInfo.InvariantCulture,
-                "Ruleset 8 seed '{0}' resolved lifepod to ({1:F3}, {2:F3}, {3:F3}).",
+                "Ruleset " + RulesetVersion + " seed '{0}' resolved lifepod to ({1:F3}, {2:F3}, {3:F3}).",
                 seedText, position.x, position.y, position.z));
         }
 

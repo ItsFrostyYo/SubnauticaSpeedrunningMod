@@ -7,7 +7,9 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
 {
     internal static class Ruleset8SeedPool
     {
-        internal const int RulesetVersion = GenerationRules.CurrentVersion;
+        internal static int RulesetFor(GameMode mode) { return mode == GameMode.Creative ? 8 : GenerationRules.CurrentVersion; }
+        internal static string SeedIdFor(GameMode mode) { return "Ruleset-" + RulesetFor(mode); }
+        internal static string SpawnProfileFor(GameMode mode) { return mode == GameMode.Creative ? "ruleset-8-seeded" : SubnauticaSpeedrunSeeding.FilteredSpawnRules.RaceProfile; }
         private static readonly object Sync = new object();
         private static readonly Random Random = new Random();
         private static readonly Dictionary<GameMode, string[]> Pools = new Dictionary<GameMode, string[]>();
@@ -67,7 +69,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
 
             string[] seeds = values.ToArray();
             Pools[mode] = seeds;
-            Plugin.Logger.Info("Loaded " + seeds.Length + " unique Ruleset 8 " + mode + " race seeds.");
+            Plugin.Logger.Info("Loaded " + seeds.Length + " unique Ruleset " + RulesetFor(mode) + " " + mode + " race seeds.");
             return seeds;
         }
     }

@@ -32,16 +32,16 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
                 MethodInfo prefix = typeof(Ruleset8RaceSession).GetMethod("StartNewGamePrefix", BindingFlags.Static | BindingFlags.NonPublic);
                 if (target == null || prefix == null)
                 {
-                    throw new MissingMethodException("Could not resolve uGUI_MainMenu.StartNewGame for Ruleset 8.");
+                    throw new MissingMethodException("Could not resolve uGUI_MainMenu.StartNewGame for seeded races.");
                 }
 
                 Plugin.Harmony.Patch(target, new HarmonyMethod(prefix));
                 _installed = true;
-                Plugin.Logger.Info("Ruleset 8 race session hook installed.");
+                Plugin.Logger.Info("Seeded race session hook installed.");
             }
             catch (Exception ex)
             {
-                Plugin.Logger.Warning("Ruleset 8 race session hook failed: " + ex);
+                Plugin.Logger.Warning("Seeded race session hook failed: " + ex);
             }
 
             return _installed;
@@ -52,7 +52,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
             long numeric;
             if (string.IsNullOrEmpty(seed) || !long.TryParse(seed.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out numeric))
             {
-                Plugin.Logger.Warning("Rejected non-numeric Ruleset 8 race seed '" + (seed ?? string.Empty) + "'.");
+                Plugin.Logger.Warning("Rejected non-numeric seeded race seed '" + (seed ?? string.Empty) + "'.");
                 Reset();
                 return false;
             }
@@ -65,7 +65,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
             }
             _pendingMode = mode;
             _pendingSeed = numeric.ToString(CultureInfo.InvariantCulture);
-            SeedRuntime.SetPendingSeed(_pendingSeed);
+            SeedRuntime.SetPendingSeed(_pendingSeed, mode);
             return true;
         }
 
@@ -79,13 +79,13 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
                     return false;
                 }
 
-                Plugin.Logger.Info("Selected Ruleset 8 seed '" + _pendingSeed + "' for Singleplayer Race " + mode + ".");
+                Plugin.Logger.Info("Selected Ruleset " + Ruleset8SeedPool.RulesetFor(mode) + " seed '" + _pendingSeed + "' for Singleplayer Race " + mode + ".");
                 return true;
             }
             catch (Exception ex)
             {
                 Reset();
-                Plugin.LogError("Could not select a Ruleset 8 Singleplayer Race seed.", ex);
+                Plugin.LogError("Could not select a seeded Singleplayer Race seed.", ex);
                 return false;
             }
         }
@@ -101,7 +101,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
         {
             if (!string.IsNullOrEmpty(_pendingSeed) || SeedRuntime.Active)
             {
-                Plugin.Logger.Info("Cleared Ruleset 8 race seed session.");
+                Plugin.Logger.Info("Cleared seeded race seed session.");
             }
             _pendingSeed = string.Empty;
             _pendingMode = GameMode.None;
@@ -135,7 +135,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
             if (ShouldActivateForNewGame())
             {
                 SeedRuntime.ActivatePendingForNewGame();
-                Plugin.Logger.Info("Starting " + gameMode + " race with Ruleset 8 seed '" + _pendingSeed + "'.");
+                Plugin.Logger.Info("Starting " + gameMode + " race with Ruleset " + Ruleset8SeedPool.RulesetFor(gameMode) + " seed '" + _pendingSeed + "'.");
             }
             return true;
         }
