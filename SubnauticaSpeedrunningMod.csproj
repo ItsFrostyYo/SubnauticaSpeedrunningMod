@@ -14,7 +14,7 @@
     <NoWarn>$(NoWarn);0618</NoWarn>
     <GameRoot Condition="'$(GameRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Subnautica2018</GameRoot>
     <GameManaged>$(GameRoot)/Subnautica_Data/Managed</GameManaged>
-    <LoaderDirectory Condition="'$(LoaderDirectory)' == '' and Exists('$(MSBuildThisFileDirectory)../SNSRModLoader/artifacts/package/Mods/Loader/SNSRModLoader.dll')">$(MSBuildThisFileDirectory)../SNSRModLoader/artifacts/package/Mods/Loader</LoaderDirectory>
+    <!-- Use the installed release SDK; neighboring loader artifacts may be unreleased. -->
     <LoaderDirectory Condition="'$(LoaderDirectory)' == ''">$(GameRoot)/Mods/Loader</LoaderDirectory>
   </PropertyGroup>
   <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
@@ -29,6 +29,10 @@
     <Compile Include="Race/**/*.cs" />
     <Compile Include="Set Seed/**/*.cs" />
     <Compile Include="UI/**/*.cs" />
+    <Compile Include="Optimizations/**/*.cs" />
+    <EmbeddedResource Include="Optimizations/StreamingBudgets/streaming-*.json">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Set Seed/Seeds/Survival.csv" LogicalName="RaceSeeds.csv" />
     <EmbeddedResource Include="Practice/Templates/EndSegment.practice" LogicalName="Practice.EndSegment" />
     <EmbeddedResource Include="Practice/Templates/QEPQuickdeath.practice" LogicalName="Practice.QEPQuickdeath" />

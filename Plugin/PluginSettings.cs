@@ -10,6 +10,8 @@ namespace ItsFrosti.SpeedrunningMod
             int tab = __instance.AddTab("Practice & Race");
             RaceAccount.AddOptions(__instance, tab);
             Practice.PracticeSettings.AddOptions(__instance, tab);
+            Ui.KeyboardMenuBindings.AddOptions(__instance, tab);
+            Optimizations.FrameRateSettings.AddOptions(__instance, tab);
             Plugin.Logger.Info("Practice & Race options initialized.");
         }
     }

@@ -26,11 +26,12 @@ namespace ItsFrosti.SpeedrunningMod
         UpdateRepository = Plugin.UpdateRepository,
         UpdateManifestUrl = Plugin.UpdateManifestUrl)]
     [TargetVersion(GameVersion.September2018)]
+    [Conflicts("ItsFrosti.SpeedrunRandomizer", "Speedrun Randomizer")]
     public sealed class Plugin : SNSRModLoader.Plugin
     {
         public const string PluginId = "ItsFrosti.SpeedrunningMod";
         public const string PluginName = "BetterRNG, Practice & Race";
-        public const string PluginVersion = "1.5.0";
+        public const string PluginVersion = "1.5.1";
         public const bool AutomaticUpdateEnabled = true;
         public const string UpdateRepository = "ItsFrostyYo/SubnauticaSpeedrunningMod";
         public const string UpdateManifestUrl = "https://raw.githubusercontent.com/" + UpdateRepository + "/main/dist/mod-update.xml";
@@ -52,6 +53,7 @@ namespace ItsFrosti.SpeedrunningMod
             RaceService.Initialize(context);
             Practice.PracticeSettings.Initialize(context);
             KeyboardMenuBindings.Initialize(context);
+            Optimizations.FrameRateSettings.Initialize(context.Settings);
             RaceAccount.Initialize(context);
             Server = new ModServerApiClient(RaceService.ApiUrl);
             host = new GameObject(PluginId);

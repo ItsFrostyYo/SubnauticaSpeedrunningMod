@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using SNSRModLoader;
 using UnityEngine;
 using UnityEngine.UI;
@@ -78,35 +77,29 @@ namespace ItsFrosti.SpeedrunningMod.Ui
 
         internal static void Unload() { controls.Clear(); settings = null; }
 
-        [HarmonyPatch(typeof(uGUI_OptionsPanel), "AddBindings")]
-        private static class AddKeyboardRows
+        internal static void AddOptions(uGUI_OptionsPanel panel, int tab)
         {
-            private static void Prefix(uGUI_OptionsPanel __instance, int tabIndex, GameInput.Device device)
-            {
-                if (device == GameInput.Device.Keyboard) AddRows(__instance, tabIndex);
-            }
+            panel.AddHeading(tab, "PDA Navigation");
+            panel.AddItem(tab, panel.bindingsHeaderPrefab);
+            AddRows(panel, tab);
+            panel.AddButton(tab, "Reset PDA Navigation Bindings", ResetDefaults);
         }
 
-        [HarmonyPatch(typeof(uGUI_OptionsPanel), "SetupDefaultBindings")]
-        private static class ResetKeyboardRows
+        private static void ResetDefaults()
         {
-            private static void Postfix(GameInput.Device device)
+            syncing = true;
+            try
             {
-                if (device != GameInput.Device.Keyboard) return;
-                syncing = true;
-                try
-                {
-                    for (int direction = 0; direction < 4; direction++)
-                        for (int set = 0; set < 2; set++)
-                        {
-                            values[direction, set] = set == 0 ? Defaults[direction] : "";
-                            if (direction < controls.Count && set < controls[direction].Length && controls[direction][set] != null)
-                                controls[direction][set].value = values[direction, set];
-                        }
-                    Save();
-                }
-                finally { syncing = false; }
+                for (int direction = 0; direction < 4; direction++)
+                    for (int set = 0; set < 2; set++)
+                    {
+                        values[direction, set] = set == 0 ? Defaults[direction] : "";
+                        if (direction < controls.Count && set < controls[direction].Length && controls[direction][set] != null)
+                            controls[direction][set].value = values[direction, set];
+                    }
+                Save();
             }
+            finally { syncing = false; }
         }
     }
 }
