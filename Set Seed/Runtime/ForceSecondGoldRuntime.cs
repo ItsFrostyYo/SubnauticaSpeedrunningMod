@@ -379,8 +379,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
             return _installed &&
                    _activeSlotEligible &&
                    _available &&
-                   profile != null &&
-                   profile.ForceSecondGold &&
+                   ((profile != null && profile.ForceSecondGold) || ModSeedRuntimeHost.IsRuleset9RaceActive()) &&
                    ModSeedRuntimeHost.IsSurvivalLikeMode() &&
                    Player.main != null;
         }

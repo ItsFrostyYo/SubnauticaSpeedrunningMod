@@ -303,12 +303,13 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
         public static void CheckStalkerTooth(Stalker instance, GameObject target)
         {
 
-            // Build 247 normally checks hardness and then an additional 50% roll. Metal
-            // salvage has hardness 0.5, producing an overall 25% chance. Ruleset 8 uses
-            // one deterministic hardness roll, producing the requested 50% salvage rate.
+            // Preserve the existing per-stalker roll and hardness-zero exclusion.
+            // Ruleset 9 raises salvage to 75%; Ruleset 8 retains its prior threshold.
             float hardness = HardnessMixin.GetHardness(target);
+            float probability = SubnauticaSpeedrunSeeding.FilteredSpawnRules.ToothProbability(
+                hardness, CraftData.GetTechType(target) == TechType.ScrapMetal, SeedRuntime.RulesetVersion);
             ulong state = SeedRuntime.DeriveComponentEvent(instance, "stalker-tooth-r7");
-            if (DeterministicHash.NextUnitFloat(ref state) < hardness)
+            if (DeterministicHash.NextUnitFloat(ref state) < probability)
             {
                 MethodInfo loseTooth = typeof(Stalker).GetMethod("LoseTooth", BindingFlags.Instance | BindingFlags.NonPublic);
                 if (loseTooth == null)

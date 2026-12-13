@@ -34,6 +34,12 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
             return null;
         }
 
+        public static bool IsRuleset9RaceActive()
+        {
+            return SeedRuntime.Active && SeedRuntime.RulesetVersion == 9 &&
+                (ModClientSessionMode.IsRankedSingleplayerPracticeSelected || ModClientSessionMode.IsRankedMultiplayerSelected);
+        }
+
         public static bool IsRankedSingleplayerSeedActive()
         {
             return SeedRuntime.Active && ModClientSessionMode.IsRankedSingleplayerPracticeSelected;
@@ -105,7 +111,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
 
         public static void UpdateSharedRuleState(string saveSlot, bool inMainMenu, bool continueMode)
         {
-            if (SeedRuntime.Active)
+            if (SeedRuntime.Active && !IsRuleset9RaceActive())
             {
                 ModForceSecondGoldRuntime.Reset();
                 return;
@@ -115,7 +121,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
             if (inMainMenu ||
                 !normalizedSaveSlot.StartsWith("slot", StringComparison.OrdinalIgnoreCase) ||
                 !string.Equals(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, "Main", StringComparison.OrdinalIgnoreCase) ||
-                !ShouldApplyAnyModdedSeedRules())
+                !(ShouldApplyBetterRngRules() || IsRuleset9RaceActive()))
             {
                 ModForceSecondGoldRuntime.Reset();
                 return;

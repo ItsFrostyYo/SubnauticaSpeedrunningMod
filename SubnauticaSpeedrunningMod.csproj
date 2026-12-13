@@ -6,6 +6,8 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <LangVersion>7.3</LangVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Do not treat nested test/artifact DLLs as assembly-resolution candidates. -->
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
     <OutputPath>dist/</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType>none</DebugType>
@@ -29,10 +31,6 @@
     <Compile Include="Race/**/*.cs" />
     <Compile Include="Set Seed/**/*.cs" />
     <Compile Include="UI/**/*.cs" />
-    <Compile Include="Optimizations/**/*.cs" />
-    <EmbeddedResource Include="Optimizations/StreamingBudgets/streaming-*.json">
-      <LogicalName>%(Filename)%(Extension)</LogicalName>
-    </EmbeddedResource>
     <EmbeddedResource Include="Set Seed/Seeds/Survival.csv" LogicalName="RaceSeeds.csv" />
     <EmbeddedResource Include="Practice/Templates/EndSegment.practice" LogicalName="Practice.EndSegment" />
     <EmbeddedResource Include="Practice/Templates/QEPQuickdeath.practice" LogicalName="Practice.QEPQuickdeath" />

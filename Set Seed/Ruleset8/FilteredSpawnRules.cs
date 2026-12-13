@@ -9,10 +9,16 @@ namespace SubnauticaSpeedrunSeeding
         internal const int RulesetVersion = 9;
         internal const string Domain = "lifepod-speedrun-area-v1";
         internal const string Profile = "survival-filtered-spawn-v1";
-        internal const string RaceProfile = "ruleset-9-seeded-limestone200-120-v1";
+        internal const string RaceProfile = "ruleset-9-seeded-limestone200-120-teeth75-gold2-v1";
         internal const string LimestoneClassId = "7e07fce9-0ad6-4c54-9da7-e43eb1e38cea";
         internal const float ShellTunnelLimestoneWeight = 2.00f;
         internal const float WallLimestoneWeight = 1.20f;
+        internal const string GameplayProfile = "teeth75-gold2-v1";
+        internal const float StalkerToothProbability = 0.75f;
+        internal static float ToothProbability(float hardness, bool salvage, int ruleset)
+        {
+            return ruleset == 9 && salvage && hardness > 0f ? StalkerToothProbability : hardness;
+        }
         internal const float MinX = -135f, MaxX = -75f, MinZ = 50f, MaxZ = 100f;
         internal delegate float UnitRandom(ref ulong state);
 

@@ -11,7 +11,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
     {
         private const string LeaderboardHomeGroupName = "ModLeaderboardHome";
         private const string UpdatePanelBodyObjectName = "ModUpdatePanelBody";
-        private const string UpdatePanelBodyText = "Added Performance Optimizations for Testing\n\nAdded Keybinds for PDA UI Up, Down, left and Right\n\nCustom Super Seaglide Commands'ssg' and 'ssgp' (working outside of Races)";
+        private const string UpdatePanelBodyText = "Added Keybinds for PDA UI Up, Down, left and Right\n\nCustom Super Seaglide Commands'ssg' and 'ssgp' (working outside of Races)";
         private const int UpdatePanelBodyFontSize = 14;
 
         private static void EnsureLeaderboardHomeGroup(MainMenuRightSide rightSide)
