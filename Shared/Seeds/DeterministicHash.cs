@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
+namespace ItsFrosti.SpeedrunningMod.Seeds
 {
     internal static class DeterministicHash
     {

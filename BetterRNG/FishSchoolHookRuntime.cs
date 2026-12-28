@@ -146,10 +146,14 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
 
         private static bool IsEnabled()
         {
+#if MODERN
+            return ItsFrosti.SpeedrunningMod.Seeds.October2025.OctoberSession.BetterRng;
+#else
             if (Ruleset8.SeedRuntime.Active) return true;
             ModSeedRuntimeProfile profile = ModSeedRuntimeHost.GetProfile();
             return ModSeedRuntimeHost.ShouldApplyAnyModdedSeedRules() &&
                 profile != null && profile.DisableFishSchools;
+#endif
         }
 
         private static Type ResolveType(string typeName)

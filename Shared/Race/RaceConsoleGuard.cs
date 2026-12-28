@@ -9,9 +9,13 @@ namespace ItsFrosti.SpeedrunningMod
         {
             get
             {
+#if MODERN
+                return ItsFrosti.SpeedrunningMod.Seeds.October2025.SeedRuntime.Active;
+#else
                 return ConsoleCommandRules.Restricted(ModClientSessionMode.IsRankedSingleplayerPracticeSelected,
                     ModClientSessionMode.IsRankedMultiplayerSelected,
                     Player.main != null || SceneManager.GetActiveScene().name == "Main");
+#endif
             }
         }
 
@@ -43,6 +47,7 @@ namespace ItsFrosti.SpeedrunningMod
             }
         }
 
+#if !MODERN
         // This terminal dispatch also covers InternalSendConsoleCommand and
         // direct command notifications, without suppressing other game events.
         [HarmonyPatch(typeof(NotificationCenter), "PostNotification", new[] { typeof(NotificationCenter.Notification) })]
@@ -53,5 +58,6 @@ namespace ItsFrosti.SpeedrunningMod
                 return !ConsoleCommandRules.BlockNotification(Restricted, aNotification == null ? null : aNotification.name);
             }
         }
+#endif
     }
 }

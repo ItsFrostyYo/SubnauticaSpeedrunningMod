@@ -1,0 +1,8 @@
+<Project>
+  <!-- Compile the same sources against each game's own Unity and framework assemblies. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)**/*.cs" />
+    <Compile Include="../BetterRNG/*.cs" />
+    <Compile Include="../Plugin/PluginSettings.cs;../Plugin/Plugin.cs" />
+  </ItemGroup>
+</Project>

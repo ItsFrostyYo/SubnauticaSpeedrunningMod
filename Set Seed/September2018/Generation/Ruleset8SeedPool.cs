@@ -45,29 +45,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.Ruleset8
                 mode == GameMode.Hardcore ? "HardcoreRaceSeeds.csv" : null;
             if (resource == null) return new string[0];
 
-            List<string> values = new List<string>();
-            HashSet<string> unique = new HashSet<string>(StringComparer.Ordinal);
-            string[] lines;
-            using (Stream stream = typeof(Plugin).Assembly.GetManifestResourceStream(resource))
-            using (StreamReader reader = new StreamReader(stream))
-                lines = reader.ReadToEnd().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string value = (lines[i] ?? string.Empty).Trim().TrimStart('\ufeff');
-                long numeric;
-                if (value.Length == 0 || !long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out numeric))
-                {
-                    continue;
-                }
-
-                value = numeric.ToString(CultureInfo.InvariantCulture);
-                if (unique.Add(value))
-                {
-                    values.Add(value);
-                }
-            }
-
-            string[] seeds = values.ToArray();
+            string[] seeds = EmbeddedSeedPool.ReadNumeric(resource);
             Pools[mode] = seeds;
             Plugin.Logger.Info("Loaded " + seeds.Length + " unique Ruleset " + RulesetFor(mode) + " " + mode + " race seeds.");
             return seeds;

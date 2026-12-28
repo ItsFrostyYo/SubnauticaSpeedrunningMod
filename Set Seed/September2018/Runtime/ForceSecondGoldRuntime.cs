@@ -9,8 +9,6 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
 {
     internal static class ModForceSecondGoldRuntime
     {
-        private const int SandstoneWindowSize = 6;
-        private const int RequiredGolds = 2;
         private const float SandstoneSilverChance = 0.5f;
 
         private static readonly BindingFlags StaticFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
@@ -122,7 +120,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
                     return;
                 }
 
-                if (_sandstoneBrokenThisRun >= SandstoneWindowSize || _goldSeenThisRun >= RequiredGolds)
+                if (_sandstoneBrokenThisRun >= SandstoneGold.Window || _goldSeenThisRun >= SandstoneGold.Required)
                 {
                     return;
                 }
@@ -138,7 +136,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
                 bool originalWasSilver = IsPrefabTechType(result, "Silver");
                 bool mustForceGold =
                     !originalWasGold &&
-                    _goldSeenThisRun + (SandstoneWindowSize - currentBreakIndex) < RequiredGolds;
+                    SandstoneGold.MustReplaceMiss(currentBreakIndex, _goldSeenThisRun);
 
                 if (mustForceGold && profile.GoldPrefab != null)
                 {
@@ -150,7 +148,7 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
                             "Force 2nd Gold applied on sandstone break " +
                             currentBreakIndex +
                             " of " +
-                            SandstoneWindowSize +
+                            SandstoneGold.Window +
                             "; priorGolds=" +
                             _goldSeenThisRun +
                             ".");

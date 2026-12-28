@@ -263,7 +263,11 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
         {
             yield return AccessTools.Method(typeof(PDA), "Open");
             yield return AccessTools.Method(typeof(PDA), "Close");
+#if MODERN
+            yield return AccessTools.Method(typeof(PDA), "ManagedUpdate");
+#else
             yield return AccessTools.Method(typeof(PDA), "Update");
+#endif
         }
         private static void Postfix() { PortalLoadRuntime.Refresh(); }
         private static Exception Finalizer(Exception __exception) { PortalLoadRuntime.NativeFailure(__exception); return __exception; }

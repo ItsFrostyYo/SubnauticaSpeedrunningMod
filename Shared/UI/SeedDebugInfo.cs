@@ -2,7 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
+#if MODERN
+using ItsFrosti.SpeedrunningMod.Seeds.October2025;
+#else
 using ItsFrosti.SpeedrunningMod.Seeds.Ruleset8;
+#endif
 
 namespace ItsFrosti.SpeedrunningMod.Ui
 {
@@ -11,7 +15,8 @@ namespace ItsFrosti.SpeedrunningMod.Ui
     {
         private static string AppendSeed(string biomeFormat)
         {
-            return biomeFormat + "\nSeed: " + (SeedRuntime.Active ? SeedRuntime.SeedText : "N/A");
+            string seed = SeedRuntime.Active ? SeedRuntime.SeedText : "N/A";
+            return biomeFormat + "\nSeed: " + seed.Replace("{", "{{").Replace("}", "}}");
         }
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)

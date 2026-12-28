@@ -1,40 +1,116 @@
-using SNSRModLoader;
+using System;
+using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System;
+using SNSRModLoader;
+#if MOD_ENTRY
+using ModPlugin = ItsFrosti.SpeedrunningMod.Loader;
+#else
+using ModPlugin = ItsFrosti.SpeedrunningMod.Plugin;
 using HarmonyLib;
 using UnityEngine;
 using ItsFrosti.SpeedrunningMod.Seeds;
-using ItsFrosti.SpeedrunningMod.Seeds.Ruleset8;
 using ItsFrosti.SpeedrunningMod.RunTracking;
+#if MODERN
+using ItsFrosti.SpeedrunningMod.Seeds.October2025;
+#else
+using ItsFrosti.SpeedrunningMod.Seeds.Ruleset8;
 using ItsFrosti.SpeedrunningMod.Ui;
-using ModPlugin = ItsFrosti.SpeedrunningMod.Plugin;
+#endif
+#endif
 
 [assembly: AssemblyTitle(ModPlugin.PluginName)]
 [assembly: AssemblyProduct(ModPlugin.PluginName)]
 [assembly: AssemblyVersion(ModPlugin.PluginVersion)]
 [assembly: AssemblyFileVersion(ModPlugin.PluginVersion)]
 [assembly: AssemblyInformationalVersion(ModPlugin.PluginVersion)]
-[assembly: AssemblyDescription("BetterRNG and Race Mod for Subnautica using SNSRModLoader | Specifically built for the September 2018 Speedrun Version.")]
+[assembly: AssemblyDescription("BetterRNG and Race Mod for Subnautica using SNSRModLoader | September 2018 and October 2025.")]
 [assembly: AssemblyCopyright("Copyright © 2026 ItsFrosti")]
 [assembly: ComVisible(false)]
 
 namespace ItsFrosti.SpeedrunningMod
 {
+    // Only the outer assembly advertises a plugin to SNSRModLoader.
+#if MOD_ENTRY
     [SNSRModLoader(PluginId, PluginName, PluginVersion,
-        AutomaticUpdate = Plugin.AutomaticUpdateEnabled,
-        UpdateRepository = Plugin.UpdateRepository,
-        UpdateManifestUrl = Plugin.UpdateManifestUrl)]
-    [TargetVersion(GameVersion.September2018)]
+        AutomaticUpdate = Loader.AutomaticUpdateEnabled,
+        UpdateRepository = Loader.UpdateRepository,
+        UpdateManifestUrl = Loader.UpdateManifestUrl)]
+    [TargetVersions(GameVersion.September2018, GameVersion.October2025)]
     [Conflicts("ItsFrosti.SpeedrunRandomizer", "Speedrun Randomizer")]
+    [Conflicts("ItsFrosti.SeededMod", "Seeded Mod")]
+    public sealed class Loader : SNSRModLoader.Plugin
+#else
     public sealed class Plugin : SNSRModLoader.Plugin
+#endif
     {
         public const string PluginId = "ItsFrosti.SpeedrunningMod";
         public const string PluginName = "BetterRNG, Practice & Race";
-        public const string PluginVersion = "1.6.1";
         public const bool AutomaticUpdateEnabled = true;
         public const string UpdateRepository = "ItsFrostyYo/SubnauticaSpeedrunningMod";
         public const string UpdateManifestUrl = "https://raw.githubusercontent.com/" + UpdateRepository + "/main/dist/mod-update.xml";
+        public const string PluginVersion = "1.7.0";
+
+#if MOD_ENTRY
+        // Load only the runtime built against the active game's Unity libraries.
+        private SNSRModLoader.Plugin runtime;
+        public override void Load(PluginContext context)
+        {
+            if (context.GameVersion != GameVersion.September2018 && context.GameVersion != GameVersion.October2025)
+                throw new NotSupportedException("Unsupported game version.");
+            string name = context.GameVersion.ToString();
+            using (var stream = typeof(Loader).Assembly.GetManifestResourceStream(name + ".dll"))
+            using (var reader = new BinaryReader(stream))
+            {
+                var assembly = Assembly.Load(reader.ReadBytes(checked((int)stream.Length)));
+                var entry = assembly.GetType("ItsFrosti.SpeedrunningMod.Plugin", true);
+                runtime = (SNSRModLoader.Plugin)Activator.CreateInstance(entry);
+            }
+            try { runtime.Load(context); }
+            catch { Unload(); throw; }
+        }
+        public override void Unload()
+        {
+            var current = runtime;
+            runtime = null;
+            if (current != null) current.Unload();
+        }
+#elif MODERN
+        // October 2025
+        private GameObject host;
+        internal static bool IsShuttingDown { get; private set; }
+        internal static HarmonyLib.Harmony Harmony { get { return OctoberSession.Context.Harmony; } }
+        internal static PluginLogger Logger { get { return OctoberSession.Context.Logger; } }
+        public override void Load(PluginContext context)
+        {
+            OctoberSession.Context = context;
+            IsShuttingDown = false;
+            OctoberSession.LoadPool();
+            WorldPatches.Install();
+            ModBetterRngRuntimeHost.Install(context.Harmony);
+            ModFishSchoolHookRuntime.EnsureInstalled();
+            context.Harmony.PatchAll(typeof(Plugin).Assembly);
+            host = new GameObject("October Singleplayer Race");
+            UnityEngine.Object.DontDestroyOnLoad(host);
+            host.AddComponent<SceneCleanerPreserve>();
+            host.AddComponent<SingleplayerRunRuntimeHost>();
+            PrecursorTeleporter.TeleportEventStart += SingleplayerRunRuntimeHost.BeginPortal;
+            PrecursorTeleporter.TeleportEventEnd += SingleplayerRunRuntimeHost.EndPortal;
+            context.Logger.Info("October Race v1 loaded. Offline singleplayer only.");
+        }
+        public override void Unload()
+        {
+            IsShuttingDown = true;
+            PrecursorTeleporter.TeleportEventStart -= SingleplayerRunRuntimeHost.BeginPortal;
+            PrecursorTeleporter.TeleportEventEnd -= SingleplayerRunRuntimeHost.EndPortal;
+            OctoberSession.Context.Harmony.UnpatchSelf();
+            if (host) UnityEngine.Object.DestroyImmediate(host);
+            Menu.Clear();
+            OctoberSession.Reset();
+            WorldPatches.Clear();
+        }
+#else
+        // September 2018
         internal static PluginLogger Logger { get; private set; }
         internal static Harmony Harmony { get; private set; }
         internal static ModServerApiClient Server { get; private set; }
@@ -124,8 +200,10 @@ namespace ItsFrosti.SpeedrunningMod
                 default: throw new ArgumentOutOfRangeException("mode");
             }
         }
+#endif
     }
 
+#if !MOD_ENTRY && !MODERN
     internal sealed class PluginRuntime : MonoBehaviour
     {
         private void OnApplicationQuit() { Plugin.Shutdown(); }
@@ -144,4 +222,5 @@ namespace ItsFrosti.SpeedrunningMod
         }
 
     }
+#endif
 }

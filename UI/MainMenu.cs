@@ -20,12 +20,12 @@ namespace ItsFrosti.SpeedrunningMod.Ui
         private const string ModQueueGroupName = "ModQueue";
         private const string ModMatchmakingGroupName = "ModMatchmaking";
         private const string ModPracticeNewGameGroupName = "ModPracticeNewGame";
-        private const string BetterRngSavedGamesButtonLabel = "Start a new BetterRNG game";
+        private const string BetterRngSavedGamesButtonLabel = MenuText.BetterRng;
         private const string RaceButtonLabel = "Race";
         private const string QueueRandomRaceComingSoonLabel = "Queue Random Race (Coming Soon)";
-        private const string HostRaceLabel = "Host Race";
-        private const string JoinRaceLabel = "Join Race";
-        private const string SingleplayerRacePracticeLabel = "Start a new Singleplayer Race";
+        private const string HostRaceLabel = MenuText.Host;
+        private const string JoinRaceLabel = MenuText.Join;
+        private const string SingleplayerRacePracticeLabel = MenuText.Solo;
         private const string MatchmakingPlaceholderObjectName = "ModMatchmakingPlaceholder";
         private const string UpdatePanelTitleText = "Update " + Plugin.PluginVersion;
         private const int PanelTitleFontSize = 17;
@@ -338,7 +338,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
             template.SetSiblingIndex(0);
             ConfigureActionRow(
                 template.gameObject,
-                RaceAccount.Enabled ? "Queue Random Race" : QueueRandomRaceComingSoonLabel,
+                RaceAccount.Enabled ? MenuText.Queue : QueueRandomRaceComingSoonLabel,
                 RaceAccount.Enabled,
                 nativeFontSize,
                 delegate { var side = modeSelectGroup.GetComponentInParent<MainMenuRightSide>(); if (side != null) side.OpenGroup(ModQueueGroupName); });
@@ -424,7 +424,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
                 ConfigureQueueRow(row, rows[i]);
             }
 
-            SetPanelTitle(modGroup, "Queue Random Race");
+            SetPanelTitle(modGroup, MenuText.Queue);
             Plugin.Logger.Info("Configured ModQueue group with " + rows.Length + " queue buttons.");
         }
 
@@ -1232,7 +1232,7 @@ namespace ItsFrosti.SpeedrunningMod.Ui
                     string.Equals(text.text, "Private Race Room", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(text.text, "Connecting", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(text.text, "Queue Ranked Matches", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(text.text, "Queue Random Race", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(text.text, MenuText.Queue, StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(text.text, "Leaderboard", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(text.text, UpdatePanelTitleText, StringComparison.OrdinalIgnoreCase))
                 {

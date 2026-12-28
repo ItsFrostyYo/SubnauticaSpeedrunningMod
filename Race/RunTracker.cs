@@ -165,7 +165,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             if (_state == ModGameStateKind.Booting || _state == ModGameStateKind.MainMenu)
             {
                 ResetMenuOnlyPollingState();
-                ModOverlayRuntime.SetTimer(FormatTimer(_elapsedSeconds), false);
+                ModOverlayRuntime.SetTimer(TimerText.Format(_elapsedSeconds), false);
                 ModOverlayRuntime.SetRunStatus(GetRunStatusTitle(), GetRunStatusSubtitle(), GetRunStatusComparison(), SingleplayerRunTitleColor, GetRunStatusComparisonColor(), false);
                 ModOverlayRuntime.SetVerification(string.Empty, string.Empty, Color.white, Color.white, false);
                 return;
@@ -174,7 +174,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             if (!rankedPracticeActive && !rankedMultiplayerActive && !betterRngTimedActive && !Practice.PracticeRuntime.IsEndSegmentActive)
             {
                 ResetMenuOnlyPollingState();
-                ModOverlayRuntime.SetTimer(FormatTimer(0d), false);
+                ModOverlayRuntime.SetTimer(TimerText.Format(0d), false);
                 ModOverlayRuntime.SetRunStatus(GetRunStatusTitle(), GetRunStatusSubtitle(), GetRunStatusComparison(), SingleplayerRunTitleColor, GetRunStatusComparisonColor(), false);
                 ModOverlayRuntime.SetVerification(string.Empty, string.Empty, Color.white, Color.white, false);
                 return;
@@ -192,12 +192,12 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
                 UpdateRunProgress();
             }
 
-            ModOverlayRuntime.SetTimer(FormatTimer(_elapsedSeconds), ShouldShowTimerUi());
+            ModOverlayRuntime.SetTimer(TimerText.Format(_elapsedSeconds), ShouldShowTimerUi());
             string category = RunTimingEligibility.CategoryLabel(_activeRunMode,
                 ModClientSessionMode.IsBetterRngSingleplayerSelected,
                 ModClientSessionMode.IsRankedSingleplayerPracticeSelected);
             bool finishedSingleplayerRace = rankedPracticeActive && _timerCompleted && HasLaunchedRocket;
-            if (finishedSingleplayerRace) category += ", Seed = " + SeedRuntime.SeedText;
+            if (finishedSingleplayerRace) category = TimerText.WithSeed(category, SeedRuntime.SeedText);
             ModOverlayRuntime.SetCategoryLabel(category, finishedSingleplayerRace ? RunVerification.ValidColor : Color.white);
             ModOverlayRuntime.SetRunStatus(GetRunStatusTitle(), GetRunStatusSubtitle(), GetRunStatusComparison(), SingleplayerRunTitleColor, GetRunStatusComparisonColor(), ShouldShowRunStatus());
             ModOverlayRuntime.SetVerification(
@@ -368,7 +368,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             {
                 _timerCompleted = true;
                 StopTimer();
-                Plugin.Logger.Info("Speedrun timer stopped at race completion: " + FormatTimer(_elapsedSeconds) + ".");
+                Plugin.Logger.Info("Speedrun timer stopped at race completion: " + TimerText.Format(_elapsedSeconds) + ".");
             }
 
             ReadClock();
@@ -465,7 +465,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             _timerRunning = false;
             _timerCompleted = true;
             ReadClock();
-            Plugin.Logger.Info("Speedrun timer completed on rocket launch at " + FormatTimer(_elapsedSeconds) + ".");
+            Plugin.Logger.Info("Speedrun timer completed on rocket launch at " + TimerText.Format(_elapsedSeconds) + ".");
             if (IsBetterRngTimedRunActive()) ShowBetterRngVerification();
             else if (ModSeedRuntimeHost.IsRankedSingleplayerSeedActive()) ShowCompletionVerification(true);
         }
@@ -481,7 +481,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
             bool valid = string.IsNullOrEmpty(issue);
             string kind = singleplayerRace ? "Singleplayer Race" : "BetterRNG Run";
             _verificationTitle = (valid ? "\u2713 Verified " : "\u2717 Invalid ") + kind;
-            _verificationDetail = (valid ? "" : issue + " | ") + "IGT: " + FormatTimer(_elapsedSeconds) + " | RTA: " + FormatTimer(_realTimeElapsedSeconds);
+            _verificationDetail = (valid ? "" : issue + " | ") + "IGT: " + TimerText.Format(_elapsedSeconds) + " | RTA: " + TimerText.Format(_realTimeElapsedSeconds);
             _verificationTitleColor = _verificationDetailColor = valid ? RunVerification.ValidColor : RunVerification.InvalidColor;
             _verificationVisible = true;
             Plugin.Logger.Info(_verificationTitle + ": " + _verificationDetail);
@@ -1067,39 +1067,7 @@ namespace ItsFrosti.SpeedrunningMod.RunTracking
                 value.z);
         }
 
-        private static string FormatTimer(double elapsedSeconds)
-        {
-            TimeSpan span = TimeSpan.FromSeconds(elapsedSeconds);
-            int totalHours = (int)span.TotalHours;
-            if (totalHours > 0)
-            {
-                return string.Format(
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    "{0}:{1:00}:{2:00}.{3:000}",
-                    totalHours,
-                    span.Minutes,
-                    span.Seconds,
-                    span.Milliseconds);
-            }
-
-            if (span.TotalMinutes >= 1d)
-            {
-                return string.Format(
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    "{0}:{1:00}.{2:000}",
-                    (int)span.TotalMinutes,
-                    span.Seconds,
-                    span.Milliseconds);
-            }
-
-            return string.Format(
-                System.Globalization.CultureInfo.InvariantCulture,
-                "{0}.{1:000}",
-                span.Seconds,
-                span.Milliseconds);
-        }
-
-        private static bool IsPlayerAlive()
+                private static bool IsPlayerAlive()
         {
             if (Player.main == null || Player.main.liveMixin == null)
             {
