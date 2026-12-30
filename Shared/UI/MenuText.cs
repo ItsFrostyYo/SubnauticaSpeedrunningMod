@@ -7,6 +7,6 @@ namespace ItsFrosti.SpeedrunningMod
         internal const string Host = "Host Race";
         internal const string Join = "Join Race";
         internal const string Solo = "Start a new Singleplayer Race";
-        internal const string OctoberUpdate = "Updated Support and Filter for October 2025 for Survival, Hardcore and Creative Glitchless";
+        internal const string OctoberUpdate = "Updated Spawn for 2025 BetterRNG, Updated Filter Slightly";
     }
 }

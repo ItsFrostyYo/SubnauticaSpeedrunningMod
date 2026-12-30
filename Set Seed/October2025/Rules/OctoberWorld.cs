@@ -11,15 +11,22 @@ namespace ItsFrosti.SpeedrunningMod.Seeds.October2025
         {
             if (!OctoberSession.InRun) return true;
             var map = __instance.validStartPointTexture;
-            ulong key = OctoberSession.BetterRng
-                ? ItsFrosti.SpeedrunningMod.Seeds.DeterministicHash.SeedFromText(OctoberSession.Record.Seed)
-                : SeedRuntime.SeedValue;
-            OctoberRace.Spawn(key,
-                (x, z) => map.GetPixel((int)((x + 2048f) / 4096f * map.width), (int)((z + 2048f) / 4096f * map.height)).g > 0.5f,
-                out float sx, out float sz);
+            float sx, sz;
+            if (OctoberSession.BetterRng)
+            {
+                ModBetterRngRuntimeHost.PickStart(DeterministicHash.SeedFromText(OctoberSession.Record.Seed), out sx, out sz);
+                if (!Valid(sx, sz)) throw new System.InvalidOperationException("Incompatible October 2025 BetterRNG start map.");
+            }
+            else
+            {
+                OctoberRace.Spawn(SeedRuntime.SeedValue, Valid, out sx, out sz);
+            }
             ___timeOfLastStart = Time.time;
             __result = new Vector3(sx, 0, sz);
             return false;
+
+            bool Valid(float x, float z) => map.GetPixel((int)((x + 2048f) / 4096f * map.width),
+                (int)((z + 2048f) / 4096f * map.height)).g > 0.5f;
         }
     }
 

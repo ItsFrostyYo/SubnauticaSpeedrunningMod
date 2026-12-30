@@ -10,6 +10,21 @@ namespace ItsFrosti.SpeedrunningMod.Seeds
     internal static partial class ModBetterRngRuntimeHost
     {
         private static bool Active { get { return OctoberSession.BetterRng; } }
+        internal static void PickStart(ulong seed, out float x, out float z)
+        {
+            ulong state = DeterministicHash.Begin(seed, "October2025-betterrng/lifepod");
+            if (DeterministicHash.NextUnitFloat(ref state) < 0.5f)
+            {
+                x = -160f + 10f * DeterministicHash.NextUnitFloat(ref state);
+                z = 90f + 10f * DeterministicHash.NextUnitFloat(ref state);
+                return;
+            }
+
+            // The northeastern valid cell near (25, 300) ends just before (24, 304).
+            x = 23.99f;
+            z = 303.99f;
+        }
+
         private const float FragmentWeight = 999f;
         private const float SalvageWeight = 0.20f; // Four variants share a combined 0.80.
         private const float RegionalResourceWeight = 1f;

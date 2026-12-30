@@ -1,4 +1,4 @@
-<modUpdate schemaVersion="1" id="ItsFrosti.SpeedrunningMod" version="1.7.0" minimumLoaderVersion="1.1.0" sha256="3e5e04d463ef56c6eb86e0a2e13dc6a0c84f2b642d4398fcbaa1570f73cd8421" url="https://github.com/ItsFrostyYo/SubnauticaSpeedrunningMod/releases/download/v1.7.0/SubnauticaSpeedrunningMod.dll">
+<modUpdate schemaVersion="1" id="ItsFrosti.SpeedrunningMod" version="1.7.1" minimumLoaderVersion="1.1.0" sha256="1ab51430d7373d6b3f5291779b474a4b2de0a1cd698ea6f0ab30518b5610feec" url="https://github.com/ItsFrostyYo/SubnauticaSpeedrunningMod/releases/download/v1.7.1/SubnauticaSpeedrunningMod.dll">
   <target version="September2018" />
   <target version="October2025" />
 </modUpdate>
