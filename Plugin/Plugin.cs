@@ -49,7 +49,7 @@ namespace ItsFrosti.SpeedrunningMod
         public const bool AutomaticUpdateEnabled = true;
         public const string UpdateRepository = "ItsFrostyYo/SubnauticaSpeedrunningMod";
         public const string UpdateManifestUrl = "https://raw.githubusercontent.com/" + UpdateRepository + "/main/dist/mod-update.xml";
-        public const string PluginVersion = "1.7.1";
+        public const string PluginVersion = "1.7.2";
 
 #if MOD_ENTRY
         // Load only the runtime built against the active game's Unity libraries.
